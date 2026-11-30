@@ -177,6 +177,86 @@ legend { font-family: var(--f-display); font-weight: 600; font-size: 13px; paddi
 .small-table { min-width: 0 }
 .small-table td, .small-table th { white-space: nowrap }
 
+/* Impressoras e tabelas pequenas */
+input.cell { border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; background: var(--surface); min-width: 0 }
+.w-nome { width: 200px } .w-num { width: 80px; text-align: right } .w-vol { width: 120px } .w-full { width: 100% }
+.imp-table { min-width: 760px }
+.imp-table td.i-nota { white-space: normal; min-width: 220px }
+td.c-meta { display: none }
+#sortSel { display: none }
+.lbl-m { display: none }
+@media (max-width: 720px) { .lbl-m { display: inline } }
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+  main { padding-block: 14px 96px; gap: 14px }
+  header.top { position: static }
+  body::before { display: none }
+  .top .wrap { gap: 10px; padding-block: 8px }
+  .brand small { display: none }
+  .brand h1 { font-size: 16px }
+  nav.tabs { order: 3; width: 100% }
+  nav.tabs a { flex: 1; text-align: center; padding: 7px 6px }
+  #btnNova { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); padding: 12px 18px; border-radius: 99px; box-shadow: 0 6px 18px rgb(0 0 0 / .25) }
+  .kpi { padding: 10px 12px } .kpi .val { font-size: 18px }
+
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+  .toolbar .search { grid-column: 1 / -1 }
+  .toolbar select { width: 100%; min-width: 0 }
+  #sortSel { display: block }
+  #btnCsv { justify-content: center }
+  .toolbar .count { grid-column: 1 / -1 }
+
+  /* tabela de peças vira lista de cartões */
+  .tablebox { background: transparent; border: 0; overflow: visible }
+  #tbl { min-width: 0; display: block }
+  #tbl thead { display: none }
+  #tbl tbody { display: grid; gap: 8px }
+  #tbl tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "nome nome nome status" "meta meta meta meta" "m1 m2 m3 m4";
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; gap: 2px 8px }
+  #tbl tbody tr:hover td { background: transparent }
+  #tbl tbody tr:active { background: var(--accent-soft) }
+  #tbl td { border: 0; padding: 0; white-space: normal }
+  #tbl td.c-hide { display: none }
+  #tbl td.c-nome { grid-area: nome; min-width: 0; max-width: none; font-size: 15px }
+  #tbl td.c-status { grid-area: status; justify-self: end; align-self: start }
+  #tbl td.c-meta { display: block; grid-area: meta; color: var(--muted); font-size: 12px; font-family: var(--f-mono); padding-block: 4px 8px; border-bottom: 1px dashed var(--line); margin-bottom: 6px }
+  #tbl td.c-met { text-align: left; font-size: 13px; min-width: 0 }
+  #tbl td.c-met::before { content: attr(data-l); display: block; font-family: var(--f-body); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted) }
+  #tbl td.c-met:nth-of-type(8) { grid-area: m1 } #tbl td.c-met:nth-of-type(9) { grid-area: m2 }
+  #tbl td.c-met:nth-of-type(10) { grid-area: m3 } #tbl td.c-met:nth-of-type(11) { grid-area: m4; text-align: right }
+  #tbl td.c-met:nth-of-type(11)::before { text-align: right }
+  #tbl tbody tr td[colspan] { grid-column: 1 / -1 }
+
+  /* impressoras viram formulários */
+  .imp-table, .imp-table tbody { display: block; min-width: 0 }
+  .imp-table thead { display: none }
+  .imp-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+  .imp-table td { border: 0; padding: 0; white-space: normal; text-align: left; min-width: 0 }
+  .imp-table td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px }
+  .imp-table td.i-nome { grid-column: 1 / -1 }
+  .imp-table td.i-del { grid-column: 1 / -1; justify-self: end }
+  .imp-table td.i-del:empty { display: none }
+  .imp-table td.i-nota { grid-column: 1 / -1; min-width: 0 }
+  .imp-table td[colspan] { grid-column: 1 / -1 }
+  .imp-table input.cell { width: 100%; text-align: left; padding: 8px 9px }
+
+  /* resumo */
+  .panel { padding: 14px 12px }
+  .bar { grid-template-columns: 96px minmax(0, 1fr) 84px; gap: 8px; font-size: 12px }
+  .compact th, .compact td { padding: 6px 6px; font-size: 12px }
+  .compact td:first-child { white-space: normal; min-width: 96px }
+  .compact .hide-m { display: none }
+
+  /* formulário */
+  .drawer-body { padding: 12px; gap: 12px }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .drawer-foot { padding: 10px 12px }
+  .drawer-foot .btn { flex: 1; justify-content: center }
+  .drawer-foot .spacer { display: none }
+  .field input, .field select, .field textarea { font-size: 16px }
+  .toolbar input[type=search], .toolbar select, input.cell, .login input { font-size: 16px }
+}
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 6px; z-index: 40; font-weight: 500; max-width: calc(100% - 32px) }
 .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--bad); font-weight: 500 }
 .formula { font-size: 12px; color: var(--muted); margin-top: 8px }
@@ -215,6 +295,10 @@ legend { font-family: var(--f-display); font-weight: 600; font-size: 13px; paddi
       <select id="fImp" aria-label="Impressora"><option value="">Todas as impressoras</option></select>
       <select id="fStatus" aria-label="Status"><option value="">Todos os status</option><option>Lucrativo</option><option>Empate</option><option>Prejuízo</option></select>
       <select id="fMes" aria-label="Mês"><option value="">Todos os meses</option></select>
+      <select id="sortSel" aria-label="Ordenar por">
+        <option value="num:desc">Mais recentes</option><option value="num:asc">Mais antigas</option>
+        <option value="lucroU:desc">Maior lucro un.</option><option value="margem:desc">Maior margem</option><option value="margem:asc">Menor margem</option>
+        <option value="preco:desc">Maior preço</option><option value="nome:asc">Nome A–Z</option></select>
       <button class="btn" id="btnCsv" type="button">Exportar CSV</button>
       <span class="count" id="count"></span>
     </div>
@@ -438,6 +522,7 @@ function filtered() {
   rows.sort((a, b) => { const x = val(a), y = val(b); const r = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), "pt-BR"); return (r || (a.p.num - b.p.num)) * m; });
   return rows;
 }
+const curtoImp = (s) => String(s || "—").replace(/^(Creality|Bambu Lab|Prusa|Elegoo|Anycubic|Sovol|Flashforge)\s+/i, "");
 function fillSelect(id, values, label) {
   const el = document.getElementById(id), cur = el.value;
   el.innerHTML = `<option value="">${label}</option>` + values.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
@@ -452,6 +537,8 @@ function renderPecas() {
 
   const thead = document.querySelector("#tbl thead"), tbody = document.querySelector("#tbl tbody");
   thead.innerHTML = "<tr>" + COLS.map(([k, l, cls]) => `<th class="sortable ${cls}" data-k="${k}" aria-sort="${state.sort.key === k ? (state.sort.dir === "asc" ? "ascending" : "descending") : "none"}">${l}${state.sort.key === k ? ` <span class="arr">${state.sort.dir === "asc" ? "↑" : "↓"}</span>` : ""}</th>`).join("") + "</tr>";
+  const ss = document.getElementById("sortSel"), sv = state.sort.key + ":" + state.sort.dir;
+  if ([...ss.options].some((o) => o.value === sv)) ss.value = sv;
   const rows = filtered();
   document.getElementById("count").textContent = all.length ? `${rows.length} de ${all.length}` : "";
   if (!all.length) {
@@ -460,12 +547,13 @@ function renderPecas() {
   }
   if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${COLS.length}" style="cursor:default"><div class="empty">Nenhuma peça com esses filtros.</div></td></tr>`; return; }
   tbody.innerHTML = rows.map(({ id, p, c }) => `<tr data-id="${esc(id)}" tabindex="0">
-    <td class="n muted">${esc(p.num)}</td><td class="mono">${fmtDate(p.data)}</td>
-    <td class="name">${esc(p.nome)}<small>${esc([p.cliente, p.material].filter(Boolean).join(" · "))}</small></td>
-    <td><span class="chip">${esc(p.impressora || "—")}</span></td>
-    <td class="n">${n(c.qtd, 0)}</td><td class="n">${n(p.peso, 1)}</td><td class="n">${n(p.tempo, 2)}</td>
-    <td class="n">${brl(c.unit)}</td><td class="n">${brl(p.preco)}</td><td class="n ${c.lucroU < 0 ? "neg" : ""}">${brl(c.lucroU)}</td>
-    <td class="n ${c.margem < 0 ? "neg" : ""}">${pct(c.margem)}</td><td><span class="pill ${c.status}">${c.status}</span></td></tr>`).join("");
+    <td class="n muted c-hide">${esc(p.num)}</td><td class="mono c-hide">${fmtDate(p.data)}</td>
+    <td class="name c-nome">${esc(p.nome)}<small>${esc([p.cliente, p.material].filter(Boolean).join(" · "))}</small></td>
+    <td class="c-hide"><span class="chip">${esc(p.impressora || "—")}</span></td>
+    <td class="n c-hide">${n(c.qtd, 0)}</td><td class="n c-hide">${n(p.peso, 1)}</td><td class="n c-hide">${n(p.tempo, 2)}</td>
+    <td class="n c-met" data-l="Custo un.">${brl(c.unit)}</td><td class="n c-met" data-l="Preço un.">${brl(p.preco)}</td><td class="n c-met ${c.lucroU < 0 ? "neg" : ""}" data-l="Lucro un.">${brl(c.lucroU)}</td>
+    <td class="n c-met ${c.margem < 0 ? "neg" : ""}" data-l="Margem">${pct(c.margem)}</td><td class="c-status"><span class="pill ${c.status}">${c.status}</span></td>
+    <td class="c-meta">#${esc(p.num)} · ${fmtDate(p.data)} · ${esc(curtoImp(p.impressora))} · ${n(c.qtd, 0)} un · ${n(p.peso, 0)} g · ${n(p.tempo, 1)} h</td></tr>`).join("");
 }
 document.querySelector("#tbl thead").addEventListener("click", (e) => {
   const th = e.target.closest("th[data-k]"); if (!th) return;
@@ -475,6 +563,7 @@ document.querySelector("#tbl thead").addEventListener("click", (e) => {
 const openRow = (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) openForm(tr.dataset.id); };
 document.querySelector("#tbl tbody").addEventListener("click", openRow);
 document.querySelector("#tbl tbody").addEventListener("keydown", (e) => { if (e.key === "Enter") openRow(e); });
+document.getElementById("sortSel").addEventListener("input", (e) => { const [key, dir] = e.target.value.split(":"); state.sort = { key, dir }; renderPecas(); });
 ["q", "fImp", "fStatus", "fMes"].forEach((id) => document.getElementById(id).addEventListener("input", renderPecas));
 document.getElementById("btnNova").addEventListener("click", () => openForm(null));
 
@@ -649,7 +738,7 @@ document.getElementById("btnCsv").addEventListener("click", async () => {
 // ---------- Resumo ----------
 function renderResumo() {
   const rows = rowsWithCalc(), t = totals(rows), el = document.getElementById("view-resumo");
-  if (!rows.length) { el.innerHTML = `<div class="panel empty"><h3>Sem dados ainda</h3>O resumo aparece depois da primeira peça cadastrada.</div>`; return; }
+  if (!rows.length) { el.innerHTML = state.loaded ? `<div class="panel empty"><h3>Sem dados ainda</h3>O resumo aparece depois da primeira peça cadastrada.</div>` : `<div class="panel empty">Carregando resumo…</div>`; return; }
   const comp = [["Filamento", t.fil], ["Energia", t.ene], ["Falha / retrabalho", t.falha], ["Mão de obra", t.mo], ["Manutenção", t.manut], ["Embalagem", t.emb], ["Frete", t.frete], ["Aluguel / rateio", t.aluguel], ["Marketplace", t.mkt], ["Impostos", t.imp]].filter(([, v]) => v > 0.004);
   const maxC = Math.max(...comp.map(([, v]) => v), 1);
   const byImp = new Map();
@@ -670,10 +759,10 @@ function renderResumo() {
         <div class="row"><div class="b rec" style="width:${(o.rec / maxM * 75).toFixed(1)}%"></div><span>${brl(o.rec)}</span></div>
         <div class="row"><div class="b luc" style="width:${(Math.max(0, o.luc) / maxM * 75).toFixed(1)}%"></div><span>${brl(o.luc)}</span></div></div></div>`).join("")}</div>
     </div>
-    <div class="panel"><h2>Por impressora</h2><div style="overflow-x:auto"><table class="small-table"><thead><tr><th>Impressora</th><th class="n">Jobs</th><th class="n">Horas</th><th class="n">Filamento</th><th class="n">Energia</th><th class="n">Lucro</th></tr></thead><tbody>
-      ${[...byImp.entries()].sort((a, b) => b[1].h - a[1].h).map(([k, o]) => `<tr style="cursor:default"><td>${esc(k)}</td><td class="n">${o.jobs}</td><td class="n">${n(o.h, 1)}</td><td class="n">${n(o.g / 1000, 2)} kg</td><td class="n">${brl(o.ene)}</td><td class="n">${brl(o.lucro)}</td></tr>`).join("")}
+    <div class="panel"><h2>Por impressora</h2><div style="overflow-x:auto"><table class="small-table compact"><thead><tr><th>Impressora</th><th class="n">Jobs</th><th class="n">Horas</th><th class="n hide-m">Filamento</th><th class="n hide-m">Energia</th><th class="n">Lucro</th></tr></thead><tbody>
+      ${[...byImp.entries()].sort((a, b) => b[1].h - a[1].h).map(([k, o]) => `<tr style="cursor:default"><td title="${esc(k)}">${esc(curtoImp(k))}</td><td class="n">${o.jobs}</td><td class="n">${n(o.h, 1)}</td><td class="n hide-m">${n(o.g / 1000, 2)} kg</td><td class="n hide-m">${brl(o.ene)}</td><td class="n">${brl(o.lucro)}</td></tr>`).join("")}
     </tbody></table></div></div>
-    <div class="panel"><h2>Peças que mais deram lucro</h2><div style="overflow-x:auto"><table class="small-table"><thead><tr><th>Peça</th><th class="n">Qtd</th><th class="n">Lucro</th><th class="n">Margem</th></tr></thead><tbody>
+    <div class="panel"><h2>Peças que mais deram lucro</h2><div style="overflow-x:auto"><table class="small-table compact"><thead><tr><th>Peça</th><th class="n">Qtd</th><th class="n">Lucro</th><th class="n">Margem</th></tr></thead><tbody>
       ${top.map(({ id, p, c }) => `<tr data-open="${esc(id)}"><td style="white-space:normal">${esc(p.nome)}</td><td class="n">${c.qtd}</td><td class="n">${brl(c.lucroT)}</td><td class="n">${pct(c.margem)}</td></tr>`).join("")}
     </tbody></table></div></div>
   </div>`;
@@ -688,19 +777,19 @@ function renderImpressoras() {
   el.innerHTML = `<div class="panel">
     <h2>Impressoras</h2>
     <p class="formula" style="margin:-4px 0 12px">A <b>potência média</b> entra no custo de energia: kWh = W ÷ 1000 × horas. Não use a potência de pico da fonte; ela superestima a conta de luz.</p>
-    <div style="overflow-x:auto"><table class="small-table" style="min-width:760px"><thead><tr><th>Impressora</th><th class="n">Pico (W)</th><th class="n">Média (W)</th><th>Volume (mm)</th><th class="n">Mesa máx. (°C)</th><th>Nota</th><th></th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="small-table imp-table"><thead><tr><th>Impressora</th><th class="n">Pico (W)</th><th class="n">Média (W)</th><th>Volume (mm)</th><th class="n">Mesa máx. (°C)</th><th>Nota</th><th></th></tr></thead><tbody>
     ${list.map(([id, i]) => `<tr style="cursor:default" data-id="${esc(id)}">
-      <td><input class="cell" data-k="nome" value="${esc(i.nome)}" aria-label="Nome" ${ro ? "disabled" : ""} style="width:200px"></td>
-      <td class="n"><input class="cell" data-k="potPico" type="number" value="${esc(i.potPico ?? "")}" aria-label="Potência de pico" ${ro ? "disabled" : ""} style="width:80px;text-align:right"></td>
-      <td class="n"><input class="cell" data-k="potMedia" type="number" value="${esc(i.potMedia ?? "")}" aria-label="Potência média" ${ro ? "disabled" : ""} style="width:80px;text-align:right;font-weight:600"></td>
-      <td><input class="cell" data-k="volume" value="${esc(i.volume ?? "")}" aria-label="Volume" ${ro ? "disabled" : ""} style="width:120px"></td>
-      <td class="n"><input class="cell" data-k="mesaMax" type="number" value="${esc(i.mesaMax ?? "")}" aria-label="Mesa máxima" ${ro ? "disabled" : ""} style="width:70px;text-align:right"></td>
-      <td style="white-space:normal;min-width:220px"><input class="cell" data-k="nota" value="${esc(i.nota ?? "")}" aria-label="Nota" ${ro ? "disabled" : ""} style="width:100%"></td>
-      <td>${ro ? "" : `<button class="btn ghost" data-del="${esc(id)}" aria-label="Remover ${esc(i.nome)}" title="Remover">✕</button>`}</td></tr>`).join("") || `<tr><td colspan="7"><div class="empty">Nenhuma impressora cadastrada.</div></td></tr>`}
+      <td class="i-nome" data-l="Impressora"><input class="cell w-nome" data-k="nome" value="${esc(i.nome)}" aria-label="Nome" ${ro ? "disabled" : ""}></td>
+      <td class="n" data-l="Pico (W)"><input data-k="potPico" type="number" value="${esc(i.potPico ?? "")}" aria-label="Potência de pico" ${ro ? "disabled" : ""} class="cell w-num"></td>
+      <td class="n" data-l="Média (W)"><input data-k="potMedia" type="number" value="${esc(i.potMedia ?? "")}" aria-label="Potência média" ${ro ? "disabled" : ""} class="cell w-num" style="font-weight:600"></td>
+      <td data-l="Volume (mm)"><input data-k="volume" value="${esc(i.volume ?? "")}" aria-label="Volume" ${ro ? "disabled" : ""} class="cell w-vol"></td>
+      <td class="n" data-l="Mesa máx. (°C)"><input data-k="mesaMax" type="number" value="${esc(i.mesaMax ?? "")}" aria-label="Mesa máxima" ${ro ? "disabled" : ""} class="cell w-num"></td>
+      <td class="i-nota" data-l="Nota"><input data-k="nota" value="${esc(i.nota ?? "")}" aria-label="Nota" ${ro ? "disabled" : ""} class="cell w-full"></td>
+      <td class="i-del">${ro ? "" : `<button class="btn ghost" data-del="${esc(id)}" aria-label="Remover ${esc(i.nome)}" title="Remover">✕<span class="lbl-m"> Remover</span></button>`}</td></tr>`).join("") || `<tr><td colspan="7"><div class="empty">${state.loaded ? "Nenhuma impressora cadastrada." : "Carregando impressoras…"}</div></td></tr>`}
     </tbody></table></div>
     ${ro ? "" : `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="addImp">Adicionar impressora</button><span id="impMsg" class="count"></span></div>`}
   </div>`;
-  el.querySelectorAll("input.cell").forEach((inp) => { inp.style.border = "1px solid var(--line)"; inp.style.borderRadius = "5px"; inp.style.padding = "5px 7px"; inp.style.background = "var(--surface)";
+  el.querySelectorAll("input.cell").forEach((inp) => {
     inp.addEventListener("change", async () => {
       const id = inp.closest("tr").dataset.id, k = inp.dataset.k, v = inp.type === "number" ? +inp.value || 0 : inp.value.trim();
       const old = state.impressoras.get(id);
