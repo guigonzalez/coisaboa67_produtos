@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastro de Peças 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='3' y='21' width='24' height='3' rx='1' fill='%230E7C66'/%3E%3Crect x='6' y='17' width='18' height='3' rx='1' fill='%230E7C66' opacity='.75'/%3E%3Crect x='9' y='13' width='12' height='3' rx='1' fill='%230E7C66' opacity='.5'/%3E%3Cpath d='M15 3 L12 8 H18 Z' fill='%2317211D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra superior com abas, faixa de indicadores, tabela larga em contêiner rolável; formulário em painel lateral. */
+:root {
+  --bg: #F3F5F4; --surface: #FFFFFF; --sunken: #E9EDEB; --line: #D5DCD9;
+  --fg: #17211D; --muted: #5C6B65; --accent: #0E7C66; --accent-fg: #FFFFFF; --accent-soft: #D6EEE7;
+  --good: #1F8A4C; --good-bg: #DDF3E5; --warn: #9A6A00; --warn-bg: #FBEFCC; --bad: #B3261E; --bad-bg: #FBE0DD;
+  --amber: #C98A00;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --surface: #18211E; --sunken: #0D1311; --line: #2A3632;
+  --fg: #E4ECE8; --muted: #93A39C; --accent: #3CC2A2; --accent-fg: #06231C; --accent-soft: #163A31;
+  --good: #5BD08A; --good-bg: #153524; --warn: #E8B949; --warn-bg: #3A2E10; --bad: #FF8A80; --bad-bg: #3D1916;
+  --amber: #E8B949; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #18211E; --sunken: #0D1311; --line: #2A3632;
+  --fg: #E4ECE8; --muted: #93A39C; --accent: #3CC2A2; --accent-fg: #06231C; --accent-soft: #163A31;
+  --good: #5BD08A; --good-bg: #153524; --warn: #E8B949; --warn-bg: #3A2E10; --bad: #FF8A80; --bad-bg: #3D1916;
+  --amber: #E8B949; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { color-scheme: light }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px) }
+body { margin: 0 }
+img { max-width: 100% }
+.login { position: fixed; z-index: 30; top: calc(64px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: min(320px, calc(100% - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 30px rgb(0 0 0 / .15); padding: 16px; display: grid; gap: 10px }
+.login h3 { font-size: 15px }
+.login .err { color: var(--bad); font-size: 13px }
+.who { font-size: 12px; color: var(--muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px; line-height: 1.45 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.num, td.n, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* Header */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line) }
+.top .wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 10px }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto }
+.brand svg { flex: none }
+.brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em }
+.brand small { display: block; color: var(--muted); font-size: 12px }
+nav.tabs { display: flex; gap: 2px; background: var(--sunken); padding: 3px; border-radius: var(--r); overflow-x: auto; max-width: 100% }
+nav.tabs a { padding: 6px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap }
+nav.tabs a[aria-current="page"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .08) }
+
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.btn:hover { border-color: var(--muted) }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent) }
+.btn.primary:hover { filter: brightness(1.08) }
+.btn.danger { color: var(--bad); border-color: var(--bad) }
+.btn.ghost { border-color: transparent; background: transparent }
+.btn:disabled { opacity: .5; cursor: not-allowed }
+
+main { padding-block: 20px 48px; display: grid; gap: 20px }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden }
+.kpi { background: var(--surface); padding: 12px 14px; min-width: 0 }
+.kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.kpi .val { font-family: var(--f-display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.kpi .sub { font-size: 12px; color: var(--muted) }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 520px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.toolbar .search { flex: 1 1 220px; min-width: 0; position: relative }
+.toolbar input[type=search] { width: 100%; padding: 8px 10px 8px 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface) }
+.toolbar .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted) }
+select, .field input, .field textarea, .field select { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 7px 9px }
+.count { color: var(--muted); font-size: 13px }
+
+/* Table */
+.tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow-x: auto }
+table { border-collapse: collapse; width: 100%; min-width: 980px }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunken); position: sticky; top: 0 }
+th.sortable { cursor: pointer; user-select: none }
+th.sortable:hover { color: var(--fg) }
+th .arr { opacity: .8 }
+th.n, td.n { text-align: right }
+tbody tr { cursor: pointer }
+tbody tr:hover td { background: var(--accent-soft) }
+tbody tr:last-child td { border-bottom: 0 }
+td.name { white-space: normal; min-width: 220px; max-width: 360px; font-weight: 500 }
+td.name small { display: block; color: var(--muted); font-weight: 400 }
+td.muted { color: var(--muted) }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600 }
+.pill.Lucrativo { background: var(--good-bg); color: var(--good) }
+.pill.Empate { background: var(--warn-bg); color: var(--warn) }
+.pill.Prejuízo { background: var(--bad-bg); color: var(--bad) }
+.neg { color: var(--bad) }
+.chip { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 4px; background: var(--sunken); color: var(--muted) }
+
+.empty { padding: 40px 20px; text-align: center; color: var(--muted) }
+.empty h3 { color: var(--fg); margin-bottom: 6px; font-size: 18px }
+.notice { padding: 10px 14px; border-radius: var(--r); background: var(--warn-bg); color: var(--warn); font-size: 13px }
+
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 20 }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(920px, 100%); background: var(--bg); z-index: 21; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgb(0 0 0 / .18);
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px) }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--surface); border-bottom: 1px solid var(--line) }
+.drawer-head h2 { font-size: 18px; margin-right: auto }
+.drawer-body { flex: 1; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; padding: 18px; align-items: start }
+.drawer-foot { display: flex; gap: 8px; padding: 12px 18px; background: var(--surface); border-top: 1px solid var(--line); flex-wrap: wrap; align-items: center }
+.drawer-foot .spacer { margin-right: auto }
+@media (max-width: 760px) { .drawer-body { grid-template-columns: minmax(0, 1fr) } .result { position: static !important } }
+
+fieldset { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 12px 14px 14px; margin: 0 0 14px; min-width: 0 }
+legend { font-family: var(--f-display); font-weight: 600; font-size: 13px; padding: 0 6px; letter-spacing: .02em }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px }
+.field { display: grid; gap: 4px; min-width: 0 }
+.field.wide { grid-column: 1 / -1 }
+.field label { font-size: 12px; color: var(--muted); font-weight: 500 }
+.field input, .field select, .field textarea { width: 100%; min-width: 0 }
+.field .unit { position: relative }
+.field .unit input { padding-right: 46px }
+.field .unit span { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 12px; font-family: var(--f-mono); pointer-events: none }
+.field .hint { font-size: 11px; color: var(--muted) }
+.req label::after { content: " *"; color: var(--accent) }
+.field input:invalid { border-color: var(--bad) }
+
+.result { position: sticky; top: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden }
+.result .big { padding: 14px; border-bottom: 1px solid var(--line) }
+.result .big .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.result .big .val { font-family: var(--f-display); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums }
+.result dl { margin: 0; padding: 8px 14px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px }
+.result dt { color: var(--muted) }
+.result dd { margin: 0; text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.result dt.tot, .result dd.tot { font-weight: 600; color: var(--fg); border-top: 1px solid var(--line); padding-top: 4px }
+.result h4 { margin: 0; padding: 10px 14px 0; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600 }
+.sugs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 14px 14px }
+.sugs button { border: 1px solid var(--line); background: var(--sunken); border-radius: 6px; padding: 6px 4px; cursor: pointer; text-align: center }
+.sugs button:hover { border-color: var(--amber) }
+.sugs small { display: block; font-size: 11px; color: var(--muted) }
+.sugs b { font-family: var(--f-mono); font-weight: 500; font-size: 13px }
+
+/* Resumo */
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr) } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0 }
+.panel h2 { font-size: 16px; margin-bottom: 12px }
+.bars { display: grid; gap: 8px }
+.bar { display: grid; grid-template-columns: 130px minmax(0, 1fr) 96px; gap: 10px; align-items: center; font-size: 13px }
+.bar .track { height: 10px; background: var(--sunken); border-radius: 99px; overflow: hidden }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 99px }
+.bar .v { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.bar .v small { color: var(--muted); display: block; font-size: 11px }
+.months { display: grid; gap: 10px }
+.month { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px }
+.month .stack { display: grid; gap: 3px }
+.month .row { display: flex; align-items: center; gap: 8px }
+.month .row .b { height: 8px; border-radius: 99px; min-width: 2px }
+.month .row .b.rec { background: var(--line) }
+.month .row .b.luc { background: var(--accent) }
+.month .row span { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+
+.small-table { min-width: 0 }
+.small-table td, .small-table th { white-space: nowrap }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 6px; z-index: 40; font-weight: 500; max-width: calc(100% - 32px) }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--bad); font-weight: 500 }
+.formula { font-size: 12px; color: var(--muted); margin-top: 8px }
+@media (prefers-reduced-motion: no-preference) { .drawer { animation: slide .18s ease-out } @keyframes slide { from { transform: translateX(24px); opacity: .6 } } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="21" width="24" height="3" rx="1" fill="var(--accent)"/><rect x="6" y="17" width="18" height="3" rx="1" fill="var(--accent)" opacity=".75"/><rect x="9" y="13" width="12" height="3" rx="1" fill="var(--accent)" opacity=".5"/><path d="M15 3 L12 8 H18 Z" fill="var(--fg)"/><rect x="14" y="8" width="2" height="3" fill="var(--fg)"/></svg>
+      <div><h1>Cadastro de Peças 3D</h1><small>Custo, preço e lucro de cada impressão</small></div>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#pecas" data-view="pecas">Peças</a>
+      <a href="#resumo" data-view="resumo">Resumo</a>
+      <a href="#impressoras" data-view="impressoras">Impressoras</a>
+      <a href="#padroes" data-view="padroes">Padrões</a>
+    </nav>
+    <span class="who" id="who" hidden></span>
+    <button class="btn" id="btnLogin" type="button">Entrar</button>
+    <button class="btn primary" id="btnNova" type="button" hidden><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" fill="none"/></svg>Nova peça</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="status" hidden></div>
+  <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+  <section id="view-pecas" data-section="pecas">
+    <div class="toolbar" style="margin-bottom:12px">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9.5 9.5 13 13" stroke="currentColor" stroke-width="1.6"/></svg>
+        <input type="search" id="q" placeholder="Buscar peça, cliente, material…" aria-label="Buscar">
+      </div>
+      <select id="fImp" aria-label="Impressora"><option value="">Todas as impressoras</option></select>
+      <select id="fStatus" aria-label="Status"><option value="">Todos os status</option><option>Lucrativo</option><option>Empate</option><option>Prejuízo</option></select>
+      <select id="fMes" aria-label="Mês"><option value="">Todos os meses</option></select>
+      <button class="btn" id="btnCsv" type="button">Exportar CSV</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tablebox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="view-resumo" data-section="resumo" hidden></section>
+  <section id="view-impressoras" data-section="impressoras" hidden></section>
+  <section id="view-padroes" data-section="padroes" hidden></section>
+</main>
+
+<div id="drawerRoot"></div>
+<div id="toast" class="toast" hidden></div>
+<form class="login" id="loginForm" hidden novalidate>
+  <h3>Entrar para editar</h3>
+  <div class="field"><label for="lgEmail">E-mail</label><input id="lgEmail" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="lgSenha">Senha</label><input id="lgSenha" type="password" autocomplete="current-password" required></div>
+  <span class="err" id="lgErr" hidden></span>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="lgCancel">Cancelar</button><button type="submit" class="btn primary" id="lgGo">Entrar</button></div>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+// ---------- Utilidades ----------
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const NUM = (d) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const brl = (v) => BRL.format(isFinite(v) ? v : 0);
+const pct = (v, d = 1) => isFinite(v) ? NUM(d).format(v * 100) + "%" : "—";
+const n = (v, d = 1) => NUM(d).format(+v || 0);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDate = (iso) => { if (!iso) return "—"; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const mesLabel = (ym) => { const [y, m] = ym.split("-"); return `${MESES[+m - 1]}/${y.slice(2)}`; };
+const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); }
+
+// ---------- Estado ----------
+const state = {
+  pecas: new Map(), impressoras: new Map(), padroes: null,
+  sort: { key: "num", dir: "desc" }, view: "pecas", canWrite: false, loaded: false,
+};
+const PADROES_BASE = { filamentoKg: 120, kwh: 0.95, falha: 0.05, tempoMO: 0, valorHora: 15, manutencao: 0.8, embalagem: 1.5, frete: 0, aluguel: 0, impostos: 0.06, mktFixo: 0, mktVar: 0.14, qtd: 1, cliente: "Loja", material: "PLA" };
+const padroes = () => ({ ...PADROES_BASE, ...(state.padroes || {}) });
+const impByName = (name) => { for (const i of state.impressoras.values()) if (i.nome.trim().toLowerCase() === String(name || "").trim().toLowerCase()) return i; return null; };
+
+// ---------- Cálculo (mesmas fórmulas da planilha) ----------
+function calc(p) {
+  const qtd = Math.max(1, +p.qtd || 1);
+  const imp = impByName(p.impressora);
+  const pot = imp ? +imp.potMedia || 0 : +p.potencia || 0;
+  const fil = (+p.peso || 0) / 1000 * (+p.filamentoKg || 0) * qtd;
+  const ene = pot / 1000 * (+p.tempo || 0) * (+p.kwh || 0);
+  const falha = (fil + ene) * (+p.falha || 0);
+  const mo = (+p.tempoMO || 0) * (+p.valorHora || 0);
+  const manut = +p.manutencao || 0, emb = (+p.embalagem || 0) * qtd, frete = +p.frete || 0, aluguel = +p.aluguel || 0;
+  const total = fil + ene + falha + mo + manut + emb + frete + aluguel;
+  const unit = total / qtd;
+  const preco = +p.preco || 0;
+  const receita = preco * qtd;
+  const mkt = (+p.mktFixo || 0) + receita * (+p.mktVar || 0);
+  const impostos = receita * (+p.impostos || 0);
+  const ctTotal = total + mkt + impostos;
+  const ctUnit = ctTotal / qtd;
+  const lucroU = preco - ctUnit;
+  const lucroT = lucroU * qtd;
+  const margem = preco ? lucroU / preco : 0;
+  const custoH = +p.tempo ? (fil + ene + falha + manut) / +p.tempo : 0;
+  const sug = (x) => { const d = 1 - (+p.impostos || 0) - (+p.mktVar || 0) - x; return d > 0 ? unit / d : NaN; };
+  const status = Math.abs(lucroT) < 0.005 ? "Empate" : lucroT > 0 ? "Lucrativo" : "Prejuízo";
+  return { qtd, pot, fil, ene, falha, mo, manut, emb, frete, aluguel, total, unit, receita, mkt, impostos, ctTotal, ctUnit, lucroU, lucroT, margem, custoH, s30: sug(.3), s40: sug(.4), s50: sug(.5), status };
+}
+
+// ---------- Banco (Supabase) ----------
+const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const P_MAP = { filamentoKg: "filamento_kg", tempoMO: "tempo_mo", valorHora: "valor_hora", mktFixo: "mkt_fixo", mktVar: "mkt_var" };
+const I_MAP = { potPico: "pot_pico", potMedia: "pot_media", mesaMax: "mesa_max" };
+const P_NUM = ["qtd", "peso", "tempo", "filamentoKg", "potencia", "kwh", "falha", "tempoMO", "valorHora", "manutencao", "embalagem", "frete", "aluguel", "impostos", "mktFixo", "mktVar", "preco"];
+const toRow = (o, map) => Object.fromEntries(Object.entries(o).map(([k, v]) => [map[k] || k, v]));
+const fromRow = (r, map) => { const inv = Object.fromEntries(Object.entries(map).map(([a, b]) => [b, a])); return Object.fromEntries(Object.entries(r).map(([k, v]) => [inv[k] || k, v])); };
+const pecaFrom = (r) => { const p = fromRow(r, P_MAP); for (const k of P_NUM) p[k] = +p[k] || 0; p.num = +p.num; return p; };
+const impFrom = (r) => { const i = fromRow(r, I_MAP); i.potPico = +i.potPico || 0; i.potMedia = +i.potMedia || 0; i.mesaMax = +i.mesaMax || 0; return i; };
+const chk = ({ error, data }) => { if (error) throw error; return data; };
+
+const api = {
+  async load() {
+    const [p, i, c] = await Promise.all([
+      sb.from("pecas").select("*").order("num"),
+      sb.from("impressoras").select("*").order("nome"),
+      sb.from("config").select("*").eq("id", "padroes").maybeSingle(),
+    ]);
+    state.pecas = new Map(chk(p).map((r) => [r.id, pecaFrom(r)]));
+    state.impressoras = new Map(chk(i).map((r) => [r.id, impFrom(r)]));
+    state.padroes = chk(c)?.valores || null;
+  },
+  async savePeca(id, doc) {
+    const row = toRow(doc, P_MAP);
+    if (id) { chk(await sb.from("pecas").update(row).eq("id", id).select("num")); return doc.num; }
+    delete row.num;
+    return chk(await sb.from("pecas").insert(row).select("num").single()).num;
+  },
+  delPeca: async (id) => chk(await sb.from("pecas").delete().eq("id", id)),
+  updImp: async (id, patch) => chk(await sb.from("impressoras").update(toRow(patch, I_MAP)).eq("id", id).select("id")),
+  addImp: async (obj) => chk(await sb.from("impressoras").insert(toRow(obj, I_MAP))),
+  delImp: async (id) => chk(await sb.from("impressoras").delete().eq("id", id)),
+  renameImp: async (from, to) => chk(await sb.from("pecas").update({ impressora: to }).eq("impressora", from).select("id")).length,
+  setPadroes: async (v) => chk(await sb.from("config").upsert({ id: "padroes", valores: v })),
+};
+
+async function refresh() {
+  try { await api.load(); state.loaded = true; setStatus(""); }
+  catch (e) { setStatus("Não foi possível carregar os dados. Verifique a conexão e recarregue a página."); console.error(e); }
+  renderAll();
+}
+async function refreshAuth(session) {
+  const email = session?.user?.email || "";
+  let editor = false;
+  if (email) { try { editor = chk(await sb.rpc("is_editor")) === true; } catch {} }
+  state.canWrite = editor;
+  const who = document.getElementById("who");
+  who.hidden = !email; who.textContent = email ? (editor ? email : email + " · só leitura") : "";
+  document.getElementById("btnLogin").textContent = email ? "Sair" : "Entrar";
+  document.getElementById("btnNova").hidden = !editor;
+  renderAll();
+}
+async function boot() {
+  state.canWrite = false;
+  renderAll();
+  const { data } = await sb.auth.getSession();
+  await refreshAuth(data.session);
+  sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => refreshAuth(session), 0); });
+  await refresh();
+  let last = Date.now();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 30000 && !formCtx) { last = Date.now(); refresh(); } });
+}
+function setStatus(msg) { const el = document.getElementById("status"); el.className = "notice"; el.textContent = msg; el.hidden = !msg; }
+function writeErr(e) {
+  console.error(e);
+  if (e && (e.code === "42501" || /row-level security|permission/i.test(e.message || ""))) toast("Seu usuário não tem permissão para editar.");
+  else toast("Não foi possível salvar. Tente de novo.");
+}
+
+// Login
+const lg = document.getElementById("loginForm");
+document.getElementById("btnLogin").addEventListener("click", async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session) { await sb.auth.signOut(); toast("Você saiu"); return; }
+  lg.hidden = !lg.hidden; if (!lg.hidden) document.getElementById("lgEmail").focus();
+});
+document.getElementById("lgCancel").addEventListener("click", () => lg.hidden = true);
+lg.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = document.getElementById("lgErr"), go = document.getElementById("lgGo");
+  err.hidden = true; go.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("lgEmail").value.trim(), password: document.getElementById("lgSenha").value });
+  go.disabled = false;
+  if (error) { err.textContent = /invalid/i.test(error.message) ? "E-mail ou senha incorretos." : error.message; err.hidden = false; return; }
+  lg.hidden = true; document.getElementById("lgSenha").value = ""; toast("Você entrou");
+});
+
+// ---------- Visões ----------
+function setView() {
+  const v = (location.hash || "#pecas").slice(1);
+  state.view = ["pecas", "resumo", "impressoras", "padroes"].includes(v) ? v : "pecas";
+  document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("[data-section]").forEach((s) => s.hidden = s.dataset.section !== state.view);
+  renderAll();
+}
+window.addEventListener("hashchange", setView);
+
+function rowsWithCalc() { return [...state.pecas.entries()].map(([id, p]) => ({ id, p, c: calc(p) })); }
+
+function renderAll() {
+  document.getElementById("btnNova").disabled = !state.canWrite;
+  renderKpis();
+  if (state.view === "pecas") renderPecas();
+  if (state.view === "resumo") renderResumo();
+  if (state.view === "impressoras") renderImpressoras();
+  if (state.view === "padroes") renderPadroes();
+}
+
+function totals(rows) {
+  const t = { pecas: rows.length, un: 0, horas: 0, g: 0, receita: 0, custo: 0, lucro: 0, lucr: 0, prej: 0, fil: 0, ene: 0, falha: 0, mo: 0, manut: 0, emb: 0, frete: 0, aluguel: 0, mkt: 0, imp: 0, maqCusto: 0 };
+  for (const { p, c } of rows) {
+    t.un += c.qtd; t.horas += +p.tempo || 0; t.g += (+p.peso || 0) * c.qtd; t.receita += c.receita; t.custo += c.ctTotal; t.lucro += c.lucroT;
+    if (c.status === "Lucrativo") t.lucr++; if (c.status === "Prejuízo") t.prej++;
+    t.fil += c.fil; t.ene += c.ene; t.falha += c.falha; t.mo += c.mo; t.manut += c.manut; t.emb += c.emb; t.frete += c.frete; t.aluguel += c.aluguel; t.mkt += c.mkt; t.imp += c.impostos;
+    t.maqCusto += c.fil + c.ene + c.falha + c.manut;
+  }
+  t.margem = t.receita ? t.lucro / t.receita : 0;
+  t.custoH = t.horas ? t.maqCusto / t.horas : 0;
+  return t;
+}
+
+function renderKpis() {
+  const t = totals(rowsWithCalc());
+  const k = [
+    ["Peças lançadas", n(t.pecas, 0), `${n(t.un, 0)} unidades`],
+    ["Receita", brl(t.receita), `custo + taxas ${brl(t.custo)}`],
+    ["Lucro líquido", brl(t.lucro), `${t.lucr} lucrativas · ${t.prej} no prejuízo`],
+    ["Margem média", pct(t.margem), "ponderada pela receita"],
+    ["Horas de máquina", n(t.horas, 1) + " h", `${brl(t.custoH)} / h`],
+    ["Filamento", n(t.g / 1000, 2) + " kg", `${n(t.g, 0)} g`],
+  ];
+  document.getElementById("kpis").innerHTML = k.map(([l, v, s]) => `<div class="kpi"><div class="lbl">${l}</div><div class="val" title="${esc(v)}">${esc(v)}</div><div class="sub">${esc(s)}</div></div>`).join("");
+}
+
+// ---------- Peças ----------
+const COLS = [
+  ["num", "#", "n"], ["data", "Data", ""], ["nome", "Peça", ""], ["impressora", "Impressora", ""], ["qtd", "Qtd", "n"], ["peso", "Peso (g)", "n"],
+  ["tempo", "Tempo (h)", "n"], ["unit", "Custo un.", "n"], ["preco", "Preço un.", "n"], ["lucroU", "Lucro un.", "n"], ["margem", "Margem", "n"], ["status", "Status", ""],
+];
+function filtered() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const fi = document.getElementById("fImp").value, fs = document.getElementById("fStatus").value, fm = document.getElementById("fMes").value;
+  let rows = rowsWithCalc().filter(({ p, c }) =>
+    (!q || [p.nome, p.cliente, p.material, p.obs, String(p.num)].some((s) => String(s || "").toLowerCase().includes(q))) &&
+    (!fi || p.impressora === fi) && (!fs || c.status === fs) && (!fm || String(p.data || "").startsWith(fm)));
+  const { key, dir } = state.sort, m = dir === "asc" ? 1 : -1;
+  const val = (r) => key in r.c && !["qtd"].includes(key) ? r.c[key] : r.p[key];
+  rows.sort((a, b) => { const x = val(a), y = val(b); const r = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""), "pt-BR"); return (r || (a.p.num - b.p.num)) * m; });
+  return rows;
+}
+function fillSelect(id, values, label) {
+  const el = document.getElementById(id), cur = el.value;
+  el.innerHTML = `<option value="">${label}</option>` + values.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  if (values.some(([v]) => v === cur)) el.value = cur;
+}
+function renderPecas() {
+  const all = rowsWithCalc();
+  const imps = [...new Set([...state.impressoras.values()].map((i) => i.nome).concat(all.map((r) => r.p.impressora)).filter(Boolean))].sort();
+  fillSelect("fImp", imps.map((x) => [x, x]), "Todas as impressoras");
+  const meses = [...new Set(all.map((r) => String(r.p.data || "").slice(0, 7)).filter((x) => x.length === 7))].sort().reverse();
+  fillSelect("fMes", meses.map((m) => [m, mesLabel(m)]), "Todos os meses");
+
+  const thead = document.querySelector("#tbl thead"), tbody = document.querySelector("#tbl tbody");
+  thead.innerHTML = "<tr>" + COLS.map(([k, l, cls]) => `<th class="sortable ${cls}" data-k="${k}" aria-sort="${state.sort.key === k ? (state.sort.dir === "asc" ? "ascending" : "descending") : "none"}">${l}${state.sort.key === k ? ` <span class="arr">${state.sort.dir === "asc" ? "↑" : "↓"}</span>` : ""}</th>`).join("") + "</tr>";
+  const rows = filtered();
+  document.getElementById("count").textContent = all.length ? `${rows.length} de ${all.length}` : "";
+  if (!all.length) {
+    tbody.innerHTML = `<tr><td colspan="${COLS.length}" style="cursor:default"><div class="empty"><h3>${state.loaded ? "Nenhuma peça cadastrada" : "Carregando peças…"}</h3>${state.loaded ? "Clique em <b>Nova peça</b> para lançar a primeira impressão: nome, peso, tempo do fatiador e preço de venda." : "As impressões cadastradas aparecem aqui, com custo, lucro e margem calculados."}</div></td></tr>`;
+    return;
+  }
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${COLS.length}" style="cursor:default"><div class="empty">Nenhuma peça com esses filtros.</div></td></tr>`; return; }
+  tbody.innerHTML = rows.map(({ id, p, c }) => `<tr data-id="${esc(id)}" tabindex="0">
+    <td class="n muted">${esc(p.num)}</td><td class="mono">${fmtDate(p.data)}</td>
+    <td class="name">${esc(p.nome)}<small>${esc([p.cliente, p.material].filter(Boolean).join(" · "))}</small></td>
+    <td><span class="chip">${esc(p.impressora || "—")}</span></td>
+    <td class="n">${n(c.qtd, 0)}</td><td class="n">${n(p.peso, 1)}</td><td class="n">${n(p.tempo, 2)}</td>
+    <td class="n">${brl(c.unit)}</td><td class="n">${brl(p.preco)}</td><td class="n ${c.lucroU < 0 ? "neg" : ""}">${brl(c.lucroU)}</td>
+    <td class="n ${c.margem < 0 ? "neg" : ""}">${pct(c.margem)}</td><td><span class="pill ${c.status}">${c.status}</span></td></tr>`).join("");
+}
+document.querySelector("#tbl thead").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-k]"); if (!th) return;
+  const k = th.dataset.k; state.sort = state.sort.key === k ? { key: k, dir: state.sort.dir === "asc" ? "desc" : "asc" } : { key: k, dir: ["nome", "impressora", "status"].includes(k) ? "asc" : "desc" };
+  renderPecas();
+});
+const openRow = (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) openForm(tr.dataset.id); };
+document.querySelector("#tbl tbody").addEventListener("click", openRow);
+document.querySelector("#tbl tbody").addEventListener("keydown", (e) => { if (e.key === "Enter") openRow(e); });
+["q", "fImp", "fStatus", "fMes"].forEach((id) => document.getElementById(id).addEventListener("input", renderPecas));
+document.getElementById("btnNova").addEventListener("click", () => openForm(null));
+
+// ---------- Formulário ----------
+const F = [
+  ["Identificação", [
+    ["nome", "Nome da peça", "text", { req: 1, wide: 1 }], ["data", "Data", "date", { req: 1 }], ["cliente", "Cliente / pedido", "text"],
+    ["material", "Material / cor", "text"], ["impressora", "Impressora", "imp", { req: 1 }],
+  ]],
+  ["Parâmetros da impressão", [
+    ["qtd", "Qtd (peças no lote)", "num", { step: 1, min: 1, req: 1 }], ["peso", "Peso unitário", "num", { u: "g", step: 0.1, req: 1, hint: "1 peça" }],
+    ["tempo", "Tempo TOTAL", "num", { u: "h", step: 0.01, req: 1, hint: "duração do fatiador" }], ["filamentoKg", "Filamento", "num", { u: "R$/kg", step: 0.01 }],
+    ["kwh", "Energia", "num", { u: "R$/kWh", step: 0.01 }], ["falha", "Taxa de falha", "pct", { u: "%" }],
+    ["tempoMO", "Tempo de mão de obra", "num", { u: "h", step: 0.05, hint: "do lote todo" }], ["valorHora", "Valor da hora", "num", { u: "R$", step: 0.01 }],
+  ]],
+  ["Custos extras", [
+    ["manutencao", "Manutenção (lote)", "num", { u: "R$", step: 0.01 }], ["embalagem", "Embalagem (por un.)", "num", { u: "R$", step: 0.01 }],
+    ["frete", "Frete", "num", { u: "R$", step: 0.01 }], ["aluguel", "Aluguel / rateio", "num", { u: "R$", step: 0.01 }],
+  ]],
+  ["Taxas e venda", [
+    ["impostos", "Impostos", "pct", { u: "%" }], ["mktFixo", "Marketplace fixo", "num", { u: "R$", step: 0.01 }], ["mktVar", "Marketplace variável", "pct", { u: "%" }],
+    ["preco", "Preço de venda unitário", "num", { u: "R$", step: 0.01, req: 1 }],
+  ]],
+  ["Observações", [["obs", "Observações", "area", { wide: 1 }]]],
+];
+const PCT_FIELDS = new Set(["falha", "impostos", "mktVar"]);
+let formCtx = null;
+
+function fieldHTML([k, label, type, o = {}], v) {
+  const id = "f_" + k;
+  let input;
+  if (type === "imp") {
+    const opts = [...state.impressoras.values()].map((i) => i.nome).sort();
+    if (v && !opts.includes(v)) opts.push(v);
+    input = `<select id="${id}" name="${k}" ${o.req ? "required" : ""}>${opts.map((x) => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+  } else if (type === "area") input = `<textarea id="${id}" name="${k}" rows="2">${esc(v)}</textarea>`;
+  else if (type === "num" || type === "pct") {
+    const val = type === "pct" ? +(((+v || 0) * 100).toFixed(4)) : v ?? "";
+    input = `<input id="${id}" name="${k}" type="number" inputmode="decimal" step="${o.step ?? 0.1}" min="${o.min ?? 0}" value="${esc(val)}" ${o.req ? "required" : ""}>`;
+  } else input = `<input id="${id}" name="${k}" type="${type}" value="${esc(v)}" ${o.req ? "required" : ""} ${type === "text" ? 'autocomplete="off"' : ""}>`;
+  if (o.u) input = `<div class="unit">${input}<span>${o.u}</span></div>`;
+  return `<div class="field ${o.wide ? "wide" : ""} ${o.req ? "req" : ""}"><label for="${id}">${label}</label>${input}${o.hint ? `<span class="hint">${o.hint}</span>` : ""}</div>`;
+}
+function nextNum() { let m = 0; for (const p of state.pecas.values()) m = Math.max(m, +p.num || 0); return m + 1; }
+
+function openForm(id, base) {
+  const editing = id && state.pecas.has(id);
+  const d = padroes();
+  const firstImp = [...state.impressoras.values()].map((i) => i.nome).sort()[0] || "";
+  const p = editing ? { ...state.pecas.get(id) } : { ...d, data: todayISO(), impressora: firstImp, nome: "", peso: "", tempo: "", preco: "", obs: "", ...(base || {}) };
+  formCtx = { id: editing ? id : null, p };
+  const ro = !state.canWrite;
+  const root = document.getElementById("drawerRoot");
+  root.innerHTML = `<div class="scrim" data-close></div>
+  <form class="drawer" id="form" role="dialog" aria-modal="true" aria-labelledby="dTitle" novalidate>
+    <div class="drawer-head"><h2 id="dTitle">${editing ? `Peça #${esc(p.num)}` : base ? "Nova peça (cópia)" : "Nova peça"}</h2><button type="button" class="btn ghost" data-close aria-label="Fechar">✕</button></div>
+    <div class="drawer-body">
+      <div>${F.map(([t, fs]) => `<fieldset ${ro ? "disabled" : ""}><legend>${t}</legend><div class="grid">${fs.map((f) => fieldHTML(f, p[f[0]])).join("")}</div></fieldset>`).join("")}</div>
+      <aside class="result" id="result" aria-live="polite"></aside>
+    </div>
+    <div class="drawer-foot" id="foot"></div>
+  </form>`;
+  renderFoot();
+  const form = document.getElementById("form");
+  form.addEventListener("input", () => { readForm(); renderResult(); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); save(); });
+  root.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeForm));
+  renderResult();
+  setTimeout(() => (editing ? null : document.getElementById("f_nome"))?.focus(), 30);
+}
+function renderFoot(confirming) {
+  const editing = !!formCtx.id, foot = document.getElementById("foot");
+  if (!state.canWrite) { foot.innerHTML = `<span class="spacer count">Entre como editor para alterar esta peça.</span><button type="button" class="btn" data-close2>Fechar</button>`; foot.querySelector("[data-close2]").onclick = closeForm; return; }
+  if (confirming) {
+    foot.innerHTML = `<span class="confirm spacer">Excluir “${esc(formCtx.p.nome)}” de vez?</span><button type="button" class="btn" id="bNo">Cancelar</button><button type="button" class="btn danger" id="bYes">Excluir</button>`;
+    foot.querySelector("#bNo").onclick = () => renderFoot(false); foot.querySelector("#bYes").onclick = del; return;
+  }
+  foot.innerHTML = `${editing ? `<button type="button" class="btn danger" id="bDel">Excluir</button><button type="button" class="btn" id="bDup">Duplicar</button>` : ""}<span class="spacer"></span>
+    <button type="button" class="btn" data-close2>Cancelar</button><button type="submit" class="btn primary" id="bSave">${editing ? "Salvar alterações" : "Cadastrar peça"}</button>`;
+  foot.querySelector("[data-close2]").onclick = closeForm;
+  if (editing) {
+    foot.querySelector("#bDel").onclick = () => renderFoot(true);
+    foot.querySelector("#bDup").onclick = () => { readForm(); const { num, ...rest } = formCtx.p; openForm(null, { ...rest, data: todayISO() }); };
+  }
+}
+function closeForm() { document.getElementById("drawerRoot").innerHTML = ""; formCtx = null; }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && formCtx) closeForm(); });
+
+function readForm() {
+  const form = document.getElementById("form"); if (!form) return;
+  for (const [, fs] of F) for (const [k, , type] of fs) {
+    const el = form.elements[k]; if (!el) continue;
+    if (type === "num") formCtx.p[k] = el.value === "" ? "" : +el.value;
+    else if (type === "pct") formCtx.p[k] = el.value === "" ? 0 : +el.value / 100;
+    else formCtx.p[k] = el.value;
+  }
+  if (formCtx.p.qtd !== "") formCtx.p.qtd = Math.max(1, Math.round(+formCtx.p.qtd || 1));
+}
+function renderResult() {
+  const p = formCtx.p, c = calc(p);
+  const el = document.getElementById("result");
+  const hasPreco = +p.preco > 0;
+  el.innerHTML = `
+    <div class="big"><div class="lbl">Custo de produção unitário</div><div class="val">${brl(c.unit)}</div>
+      <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${hasPreco ? `<span class="pill ${c.status}">${c.status}</span><span class="mono ${c.lucroU < 0 ? "neg" : ""}">${brl(c.lucroU)} / un · ${pct(c.margem)}</span>` : `<span class="count">Informe o preço para ver o lucro.</span>`}</div></div>
+    <h4>Custo do lote (${n(c.qtd, 0)} un.)</h4>
+    <dl>
+      <dt>Filamento</dt><dd>${brl(c.fil)}</dd>
+      <dt>Energia · ${n(c.pot, 0)} W</dt><dd>${brl(c.ene)}</dd>
+      <dt>Falha</dt><dd>${brl(c.falha)}</dd>
+      <dt>Mão de obra</dt><dd>${brl(c.mo)}</dd>
+      <dt>Manutenção</dt><dd>${brl(c.manut)}</dd>
+      <dt>Embalagem</dt><dd>${brl(c.emb)}</dd>
+      ${c.frete || c.aluguel ? `<dt>Frete + aluguel</dt><dd>${brl(c.frete + c.aluguel)}</dd>` : ""}
+      <dt class="tot">Produção total</dt><dd class="tot">${brl(c.total)}</dd>
+    </dl>
+    <h4>Venda</h4>
+    <dl>
+      <dt>Receita</dt><dd>${brl(c.receita)}</dd>
+      <dt>Marketplace</dt><dd>−${brl(c.mkt)}</dd>
+      <dt>Impostos</dt><dd>−${brl(c.impostos)}</dd>
+      <dt>Custo + taxas / un.</dt><dd>${brl(c.ctUnit)}</dd>
+      <dt class="tot">Lucro total</dt><dd class="tot ${c.lucroT < 0 ? "neg" : ""}">${brl(c.lucroT)}</dd>
+      <dt>Custo por hora de máquina</dt><dd>${brl(c.custoH)}</dd>
+    </dl>
+    <h4>Sugestão de preço unitário</h4>
+    <div class="sugs">${[["30%", c.s30], ["40%", c.s40], ["50%", c.s50]].map(([l, v]) => `<button type="button" data-sug="${isFinite(v) ? v.toFixed(2) : ""}" ${!isFinite(v) || !state.canWrite ? "disabled" : ""} title="Usar como preço"><small>margem ${l}</small><b>${isFinite(v) ? brl(v) : "—"}</b></button>`).join("")}</div>`;
+  el.querySelectorAll("[data-sug]").forEach((b) => b.onclick = () => { const i = document.getElementById("f_preco"); i.value = b.dataset.sug; i.dispatchEvent(new Event("input", { bubbles: true })); });
+}
+
+async function save() {
+  readForm();
+  const form = document.getElementById("form");
+  const p = formCtx.p, missing = [];
+  if (!String(p.nome || "").trim()) missing.push("nome");
+  if (!p.data) missing.push("data");
+  if (!(+p.peso > 0)) missing.push("peso");
+  if (!(+p.tempo > 0)) missing.push("tempo");
+  if (p.preco === "" || +p.preco < 0) missing.push("preço");
+  if (!p.impressora) missing.push("impressora");
+  if (missing.length) { toast("Preencha: " + missing.join(", ")); form.reportValidity?.(); return; }
+  const imp = impByName(p.impressora);
+  const doc = {};
+  for (const [, fs] of F) for (const [k, , type] of fs) doc[k] = type === "num" || type === "pct" ? +p[k] || 0 : String(p[k] ?? "").trim();
+  doc.qtd = Math.max(1, Math.round(doc.qtd));
+  doc.potencia = imp ? +imp.potMedia || 0 : +p.potencia || 0;
+  doc.num = formCtx.id ? +p.num : nextNum();
+  const btn = document.getElementById("bSave"); btn.disabled = true;
+  try {
+    const num = await api.savePeca(formCtx.id, doc);
+    toast(formCtx.id ? "Alterações salvas" : `Peça #${num} cadastrada`);
+    closeForm(); await refresh();
+  } catch (e) { btn.disabled = false; writeErr(e); }
+}
+async function del() {
+  const id = formCtx.id, nome = formCtx.p.nome;
+  try { await api.delPeca(id); toast(`“${nome}” excluída`); closeForm(); await refresh(); } catch (e) { writeErr(e); }
+}
+
+// ---------- Exportar ----------
+document.getElementById("btnCsv").addEventListener("click", async () => {
+  const rows = filtered().sort((a, b) => a.p.num - b.p.num);
+  const H = ["ID", "Data", "Nome", "Cliente", "Material", "Impressora", "Qtd", "Peso un (g)", "Tempo (h)", "Filamento R$/kg", "Potência (W)", "R$/kWh", "Falha %", "Tempo MO (h)", "Valor hora", "Manutenção", "Embalagem un", "Frete", "Aluguel", "Impostos %", "Mkt fixo", "Mkt var %", "Preço un", "Custo prod total", "Custo prod un", "Custo+taxas un", "Receita", "Lucro un", "Lucro total", "Margem %", "Status", "Sug 30%", "Sug 40%", "Sug 50%", "Obs"];
+  const f2 = (v) => isFinite(v) ? v.toFixed(2).replace(".", ",") : "";
+  const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const lines = rows.map(({ p, c }) => [p.num, fmtDate(p.data), q(p.nome), q(p.cliente), q(p.material), q(p.impressora), c.qtd, f2(+p.peso), f2(+p.tempo), f2(+p.filamentoKg), c.pot, f2(+p.kwh), f2(p.falha * 100), f2(+p.tempoMO), f2(+p.valorHora), f2(+p.manutencao), f2(+p.embalagem), f2(+p.frete), f2(+p.aluguel), f2(p.impostos * 100), f2(+p.mktFixo), f2(p.mktVar * 100), f2(+p.preco), f2(c.total), f2(c.unit), f2(c.ctUnit), f2(c.receita), f2(c.lucroU), f2(c.lucroT), f2(c.margem * 100), c.status, f2(c.s30), f2(c.s40), f2(c.s50), q(p.obs)].join(";"));
+  const blob = new Blob(["\ufeff" + [H.join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `pecas-3d-${todayISO()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// ---------- Resumo ----------
+function renderResumo() {
+  const rows = rowsWithCalc(), t = totals(rows), el = document.getElementById("view-resumo");
+  if (!rows.length) { el.innerHTML = `<div class="panel empty"><h3>Sem dados ainda</h3>O resumo aparece depois da primeira peça cadastrada.</div>`; return; }
+  const comp = [["Filamento", t.fil], ["Energia", t.ene], ["Falha / retrabalho", t.falha], ["Mão de obra", t.mo], ["Manutenção", t.manut], ["Embalagem", t.emb], ["Frete", t.frete], ["Aluguel / rateio", t.aluguel], ["Marketplace", t.mkt], ["Impostos", t.imp]].filter(([, v]) => v > 0.004);
+  const maxC = Math.max(...comp.map(([, v]) => v), 1);
+  const byImp = new Map();
+  for (const { p, c } of rows) { const k = p.impressora || "—"; const o = byImp.get(k) || { jobs: 0, h: 0, ene: 0, lucro: 0, g: 0 }; o.jobs++; o.h += +p.tempo || 0; o.ene += c.ene; o.lucro += c.lucroT; o.g += (+p.peso || 0) * c.qtd; byImp.set(k, o); }
+  const byMes = new Map();
+  for (const { p, c } of rows) { const k = String(p.data || "").slice(0, 7); if (k.length !== 7) continue; const o = byMes.get(k) || { rec: 0, luc: 0, n: 0 }; o.rec += c.receita; o.luc += c.lucroT; o.n++; byMes.set(k, o); }
+  const meses = [...byMes.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  const maxM = Math.max(...meses.map(([, o]) => o.rec), 1);
+  const top = [...rows].sort((a, b) => b.c.lucroT - a.c.lucroT).slice(0, 8);
+  el.innerHTML = `<div class="cols">
+    <div class="panel"><h2>Para onde vai o dinheiro</h2>
+      <div class="bars">${comp.map(([l, v]) => `<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${(v / maxC * 100).toFixed(1)}%"></div></div><span class="v">${brl(v)}<small>${pct(v / t.custo)}</small></span></div>`).join("")}</div>
+      <p class="formula">Total de custos + taxas: <b class="mono">${brl(t.custo)}</b>. Percentuais sobre esse total.</p>
+    </div>
+    <div class="panel"><h2>Receita e lucro por mês</h2>
+      <div class="legend"><span><i style="background:var(--line)"></i>Receita</span><span><i style="background:var(--accent)"></i>Lucro</span></div>
+      <div class="months">${meses.map(([m, o]) => `<div class="month"><span><b>${mesLabel(m)}</b><br><small class="count">${o.n} peças</small></span><div class="stack">
+        <div class="row"><div class="b rec" style="width:${(o.rec / maxM * 75).toFixed(1)}%"></div><span>${brl(o.rec)}</span></div>
+        <div class="row"><div class="b luc" style="width:${(Math.max(0, o.luc) / maxM * 75).toFixed(1)}%"></div><span>${brl(o.luc)}</span></div></div></div>`).join("")}</div>
+    </div>
+    <div class="panel"><h2>Por impressora</h2><div style="overflow-x:auto"><table class="small-table"><thead><tr><th>Impressora</th><th class="n">Jobs</th><th class="n">Horas</th><th class="n">Filamento</th><th class="n">Energia</th><th class="n">Lucro</th></tr></thead><tbody>
+      ${[...byImp.entries()].sort((a, b) => b[1].h - a[1].h).map(([k, o]) => `<tr style="cursor:default"><td>${esc(k)}</td><td class="n">${o.jobs}</td><td class="n">${n(o.h, 1)}</td><td class="n">${n(o.g / 1000, 2)} kg</td><td class="n">${brl(o.ene)}</td><td class="n">${brl(o.lucro)}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="panel"><h2>Peças que mais deram lucro</h2><div style="overflow-x:auto"><table class="small-table"><thead><tr><th>Peça</th><th class="n">Qtd</th><th class="n">Lucro</th><th class="n">Margem</th></tr></thead><tbody>
+      ${top.map(({ id, p, c }) => `<tr data-open="${esc(id)}"><td style="white-space:normal">${esc(p.nome)}</td><td class="n">${c.qtd}</td><td class="n">${brl(c.lucroT)}</td><td class="n">${pct(c.margem)}</td></tr>`).join("")}
+    </tbody></table></div></div>
+  </div>`;
+  el.querySelectorAll("[data-open]").forEach((tr) => tr.onclick = () => openForm(tr.dataset.open));
+}
+
+// ---------- Impressoras ----------
+function renderImpressoras() {
+  const el = document.getElementById("view-impressoras");
+  const list = [...state.impressoras.entries()].sort((a, b) => a[1].nome.localeCompare(b[1].nome));
+  const ro = !state.canWrite;
+  el.innerHTML = `<div class="panel">
+    <h2>Impressoras</h2>
+    <p class="formula" style="margin:-4px 0 12px">A <b>potência média</b> entra no custo de energia: kWh = W ÷ 1000 × horas. Não use a potência de pico da fonte; ela superestima a conta de luz.</p>
+    <div style="overflow-x:auto"><table class="small-table" style="min-width:760px"><thead><tr><th>Impressora</th><th class="n">Pico (W)</th><th class="n">Média (W)</th><th>Volume (mm)</th><th class="n">Mesa máx. (°C)</th><th>Nota</th><th></th></tr></thead><tbody>
+    ${list.map(([id, i]) => `<tr style="cursor:default" data-id="${esc(id)}">
+      <td><input class="cell" data-k="nome" value="${esc(i.nome)}" aria-label="Nome" ${ro ? "disabled" : ""} style="width:200px"></td>
+      <td class="n"><input class="cell" data-k="potPico" type="number" value="${esc(i.potPico ?? "")}" aria-label="Potência de pico" ${ro ? "disabled" : ""} style="width:80px;text-align:right"></td>
+      <td class="n"><input class="cell" data-k="potMedia" type="number" value="${esc(i.potMedia ?? "")}" aria-label="Potência média" ${ro ? "disabled" : ""} style="width:80px;text-align:right;font-weight:600"></td>
+      <td><input class="cell" data-k="volume" value="${esc(i.volume ?? "")}" aria-label="Volume" ${ro ? "disabled" : ""} style="width:120px"></td>
+      <td class="n"><input class="cell" data-k="mesaMax" type="number" value="${esc(i.mesaMax ?? "")}" aria-label="Mesa máxima" ${ro ? "disabled" : ""} style="width:70px;text-align:right"></td>
+      <td style="white-space:normal;min-width:220px"><input class="cell" data-k="nota" value="${esc(i.nota ?? "")}" aria-label="Nota" ${ro ? "disabled" : ""} style="width:100%"></td>
+      <td>${ro ? "" : `<button class="btn ghost" data-del="${esc(id)}" aria-label="Remover ${esc(i.nome)}" title="Remover">✕</button>`}</td></tr>`).join("") || `<tr><td colspan="7"><div class="empty">Nenhuma impressora cadastrada.</div></td></tr>`}
+    </tbody></table></div>
+    ${ro ? "" : `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="addImp">Adicionar impressora</button><span id="impMsg" class="count"></span></div>`}
+  </div>`;
+  el.querySelectorAll("input.cell").forEach((inp) => { inp.style.border = "1px solid var(--line)"; inp.style.borderRadius = "5px"; inp.style.padding = "5px 7px"; inp.style.background = "var(--surface)";
+    inp.addEventListener("change", async () => {
+      const id = inp.closest("tr").dataset.id, k = inp.dataset.k, v = inp.type === "number" ? +inp.value || 0 : inp.value.trim();
+      const old = state.impressoras.get(id);
+      try {
+        await api.updImp(id, { [k]: v });
+        if (k === "nome" && old && old.nome !== v) toast(`Nome atualizado em ${await api.renameImp(old.nome, v)} peças`);
+        else toast("Impressora atualizada");
+        await refresh();
+      } catch (e) { writeErr(e); }
+    }); });
+  el.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => {
+    const id = b.dataset.del, i = state.impressoras.get(id), uso = [...state.pecas.values()].filter((p) => p.impressora === i.nome).length;
+    const msg = document.getElementById("impMsg");
+    msg.innerHTML = `<span class="confirm">Remover ${esc(i.nome)}?${uso ? ` ${uso} peças usam ela e passam a usar a potência gravada no cadastro.` : ""} <button class="btn danger" id="impYes">Remover</button><button class="btn" id="impNo">Cancelar</button></span>`;
+    msg.querySelector("#impNo").onclick = () => msg.innerHTML = "";
+    msg.querySelector("#impYes").onclick = async () => { try { await api.delImp(id); toast("Impressora removida"); await refresh(); } catch (e) { writeErr(e); } };
+  });
+  document.getElementById("addImp")?.addEventListener("click", async () => {
+    try { await api.addImp({ nome: "Nova impressora " + (state.impressoras.size + 1), potPico: 0, potMedia: 100, volume: "", mesaMax: 0, nota: "" }); await refresh(); } catch (e) { writeErr(e); }
+  });
+}
+
+// ---------- Padrões ----------
+function renderPadroes() {
+  const el = document.getElementById("view-padroes"), d = padroes(), ro = !state.canWrite;
+  const fs = [["filamentoKg", "Filamento", "num", { u: "R$/kg", step: 0.01 }], ["kwh", "Energia", "num", { u: "R$/kWh", step: 0.01 }], ["falha", "Taxa de falha", "pct", { u: "%" }],
+    ["tempoMO", "Tempo de mão de obra", "num", { u: "h", step: 0.05 }], ["valorHora", "Valor da hora", "num", { u: "R$", step: 0.01 }], ["manutencao", "Manutenção (lote)", "num", { u: "R$", step: 0.01 }],
+    ["embalagem", "Embalagem (por un.)", "num", { u: "R$", step: 0.01 }], ["frete", "Frete", "num", { u: "R$", step: 0.01 }], ["aluguel", "Aluguel / rateio", "num", { u: "R$", step: 0.01 }],
+    ["impostos", "Impostos", "pct", { u: "%" }], ["mktFixo", "Marketplace fixo", "num", { u: "R$", step: 0.01 }], ["mktVar", "Marketplace variável", "pct", { u: "%" }],
+    ["qtd", "Quantidade", "num", { step: 1, min: 1 }], ["cliente", "Cliente", "text"], ["material", "Material", "text"]];
+  el.innerHTML = `<form class="panel" id="padForm" novalidate><h2>Valores padrão das peças novas</h2>
+    <p class="formula" style="margin:-4px 0 12px">Toda peça nova começa com estes valores. Mudar aqui não altera as peças já cadastradas.</p>
+    <fieldset ${ro ? "disabled" : ""} style="border:0;padding:0;margin:0"><div class="grid">${fs.map((f) => fieldHTML(f, d[f[0]])).join("")}</div></fieldset>
+    ${ro ? "" : `<div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" type="submit">Salvar padrões</button></div>`}
+    <p class="formula" style="margin-top:18px">Dicas da planilha: taxa de falha 5% é o padrão; peças complexas ou com overhangs altos podem pedir 8% a 15%. Manutenção costuma ficar entre R$ 0,50 e R$ 2,00 por hora de impressão. Confira a taxa real do marketplace (Shopee, Mercado Livre), que varia por categoria.</p>
+  </form>`;
+  el.querySelector("#padForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = {};
+    for (const [k, , t] of fs) { const v = e.target.elements[k].value; out[k] = t === "pct" ? (+v || 0) / 100 : t === "num" ? +v || 0 : v.trim(); }
+    out.qtd = Math.max(1, Math.round(out.qtd));
+    try { await api.setPadroes(out); toast("Padrões salvos"); await refresh(); } catch (err) { writeErr(err); }
+  });
+}
+
+setView();
+boot();
+</script>
+</body>
+</html>
